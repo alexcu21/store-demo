@@ -1,0 +1,102 @@
+# Pipeline por niveles: más calidad sin más minutos en el PR.
+#   Nivel 1 · cada PR      -> lo rápido y lo que cambió. Bloquea el merge.
+#   Nivel 2 · merge a main -> la suite completa. Bloquea el deploy.
+#   Nivel 3 · cada noche   -> lo caro. No bloquea nada.
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 8 * * *' # todos los días, 2:17 a. m. en Managua
+  workflow_dispatch:
+
+jobs:
+  nivel-1-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --only-changed y la guardia comparan contra origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Guardia de aserciones (el healer solo toca localizadores)
+        run: npm run guardia:aserciones
+        env:
+          PERMITIR_CAMBIOS_ASERCIONES: ${{ contains(github.event.pull_request.labels.*.name, 'aserciones-revisadas') && '1' || '0' }}
+      - name: Pruebas de humo (flujos críticos)
+        run: npm run test:smoke
+      - name: Pruebas nuevas o cambiadas, 5 veces
+        run: npm run test:cambiadas
+      - name: Bugs sembrados en la prueba crítica
+        run: npm run mutantes:ci
+      - name: Evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-pr
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  nivel-2-main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Suite completa
+        run: npx playwright test --fail-on-flaky-tests
+      - name: Evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-main
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+
+  nivel-3-nocturno:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Consistencia de toda la suite (5 veces)
+        run: npm run test:consistencia
+        continue-on-error: true
+      - name: Reporte de bugs sembrados de todas las pruebas de compra
+        run: npm run mutantes
+        continue-on-error: true
+      # Aquí va lo caro: el agente exploratorio y el healer proponiendo PRs.
+      # Requieren claves de un proveedor de IA (secrets), por eso no vienen activados.
+      - name: Evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-nocturna
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
