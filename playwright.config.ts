@@ -9,11 +9,17 @@ export default defineConfig({
   // Las pruebas comparten el stock de la tienda: corren una a la vez.
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
+  // Evidencia obligatoria: sin traza, captura y video de lo que falló, no se acepta el resultado.
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['json', { outputFile: 'test-results/resultados.json' }],
+  ],
   use: {
     baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   // Levanta la tienda si no está corriendo. Si ya la levantaste con `npm start`,

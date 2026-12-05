@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/guardia-aserciones.js 1>&2 && npx playwright test --grep @smoke --reporter=line 1>&2"
+          }
+        ]
+      }
+    ]
+  }
+}

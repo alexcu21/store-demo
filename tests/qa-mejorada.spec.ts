@@ -3,7 +3,8 @@ import { ENVIO, PRECIO, PRODUCTO_ID, llenarFacturacion, obtenerPedido, obtenerPr
 
 // Acto 3: el mismo flujo que generó la IA, más aserciones de negocio escritas por QA.
 // Verifica por la API (con la forma de la REST API de WooCommerce) lo que la pantalla no muestra.
-test('checkout descuenta stock y registra el pedido correcto', async ({ page, request }) => {
+// Plan aprobado por QA: specs/checkout.md (escenario 1, crítico → @smoke).
+test('checkout descuenta stock y registra el pedido correcto', { tag: '@smoke' }, async ({ page, request }) => {
   const antes = await obtenerProducto(request, PRODUCTO_ID);
 
   // ...mismo flujo generado por la IA...
