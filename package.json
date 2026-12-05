@@ -1,0 +1,21 @@
+{
+  "name": "store-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tienda demo para la charla ¿Quién prueba al que prueba? QA con agentes de IA en el mundo real.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "playwright test",
+    "test:ia": "playwright test tests/ia-generada.spec.ts",
+    "test:qa": "playwright test tests/qa-mejorada.spec.ts",
+    "test:consistencia": "playwright test --repeat-each=5 --workers=1",
+    "bug:on": "node scripts/bug.js on",
+    "bug:off": "node scripts/bug.js off",
+    "reset": "node scripts/bug.js reset"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0"
+  }
+}
