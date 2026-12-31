@@ -25,8 +25,8 @@ Las reglas viven aquí, en el repo, y no en el prompt: así aplican a cada sesi�
 ## Al reparar pruebas (healer)
 
 - **Solo puedes cambiar localizadores y pasos de navegación.**
-- **Nunca quites ni cambies una línea con `expect(...)`.** Si una aserción falla, el problema puede ser un bug real: repórtalo, no lo "arregles" en la prueba.
-- `npm run guardia:aserciones` falla si una aserción existente cambió. No lo desactives.
+- **Nunca quites ni cambies una sentencia `expect(...)` ni un valor esperado, ni saltes una prueba.** Si una aserción falla, el problema puede ser un bug real: repórtalo, no lo "arregles" en la prueba.
+- `npm run guardia:aserciones` falla si eso ocurre. No lo desactives. Que pase no significa que el cambio esté bien: no lo detecta todo.
 
 ## Qué significa "terminado"
 

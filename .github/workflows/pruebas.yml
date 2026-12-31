@@ -2,6 +2,8 @@
 #   Nivel 1 · cada PR      -> lo rápido y lo que cambió. Bloquea el merge.
 #   Nivel 2 · merge a main -> la suite completa. Bloquea el deploy.
 #   Nivel 3 · cada noche   -> lo caro. No bloquea nada.
+# Bloquear el merge requiere proteger la rama main y marcar el nivel 1 como obligatorio.
+# Bloquear el deploy requiere que la plataforma de despliegue espere al nivel 2.
 name: Pruebas
 
 on:

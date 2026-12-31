@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/guardia-aserciones.js 1>&2 && npx playwright test --grep @smoke --reporter=line 1>&2"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hook-post-edit.js\""
           }
         ]
       }
