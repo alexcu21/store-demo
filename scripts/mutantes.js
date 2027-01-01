@@ -13,7 +13,10 @@
 
 const { spawnSync } = require('node:child_process');
 
-const BUGS = ['stock', 'total'];
+// Cada bug con el mensaje de la aserción que debe detectarlo. Un fallo por otra causa
+// (la tienda no arranca, un localizador roto, un timeout) no cuenta como atrapado.
+const ASERCION = { stock: 'stock después de la compra', total: 'total del pedido' };
+const BUGS = Object.keys(ASERCION);
 const args = process.argv.slice(2);
 const minArg = args.find((a) => a.startsWith('--min='));
 const MIN = minArg ? Number(minArg.split('=')[1]) : null;
@@ -29,14 +32,25 @@ function correr(spec, bug) {
     encoding: 'utf8',
     maxBuffer: 50 * 1024 * 1024,
   });
-  let stats;
+  let informe;
   try {
-    stats = JSON.parse(r.stdout).stats;
+    informe = JSON.parse(r.stdout);
   } catch {
     console.error(r.stdout, r.stderr);
     throw new Error(`No pude leer el resultado de ${spec} con BUG=${bug || 'ninguno'}`);
   }
-  return { pasa: stats.unexpected === 0 && stats.expected > 0 };
+  const { stats } = informe;
+  return { pasa: stats.unexpected === 0 && stats.expected > 0, errores: titulos(informe) };
+}
+
+// Primera línea de cada error del informe: ahí va el mensaje de la aserción.
+function titulos(nodo, salida = []) {
+  if (!nodo || typeof nodo !== 'object') return salida;
+  if (Array.isArray(nodo.errors)) {
+    for (const e of nodo.errors) if (e.message) salida.push(e.message.split('\n')[0]);
+  }
+  for (const hijo of Object.values(nodo)) titulos(hijo, salida);
+  return salida;
 }
 
 const filas = [];
@@ -48,16 +62,22 @@ for (const spec of specs) {
     fallo = true;
     continue;
   }
-  const detectados = BUGS.filter((bug) => !correr(spec, bug).pasa);
+  const detectados = [];
+  const otraCausa = [];
+  for (const bug of BUGS) {
+    const r = correr(spec, bug);
+    if (r.pasa) continue;
+    (r.errores.some((e) => e.includes(ASERCION[bug])) ? detectados : otraCausa).push(bug);
+  }
   const score = Math.round((detectados.length / BUGS.length) * 100);
-  filas.push({ spec, detectados, score });
+  filas.push({ spec, detectados, otraCausa, score });
   if (MIN !== null && score < MIN) fallo = true;
 }
 
 console.log('\nBugs sembrados: ' + BUGS.join(', ') + '\n');
 for (const f of filas) {
   const marca = f.score === 100 ? '✓' : f.score === 0 ? '✘' : '~';
-  const cuales = BUGS.map((b) => `${b}: ${f.detectados.includes(b) ? 'atrapado' : 'se escapa'}`).join(' · ');
+  const cuales = BUGS.map((b) => `${b}: ${f.detectados.includes(b) ? 'atrapado' : f.otraCausa.includes(b) ? 'falló por otra causa' : 'se escapa'}`).join(' · ');
   console.log(`${marca} ${f.spec.padEnd(36)} ${String(f.score).padStart(3)} %   ${cuales}`);
 }
 if (MIN !== null) console.log(`\nMínimo exigido: ${MIN} %`);

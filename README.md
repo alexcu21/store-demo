@@ -59,7 +59,7 @@ Resultado de `npm run mutantes`:
 | `npm run test:consistencia` | Toda la suite, 5 veces. |
 | `npm run mutantes` | Reporte de qué bugs sembrados atrapa cada prueba de compra. |
 | `npm run mutantes:ci` | Falla si la prueba crítica no atrapa el 100 % de los bugs. |
-| `npm run guardia:aserciones` | Falla si se quitó o cambió una aserción existente. |
+| `npm run guardia:aserciones` | Falla si se cambió una aserción o un valor esperado, o si se saltó una prueba. |
 | `npm run reporte` | Abre el reporte HTML con trazas, capturas y videos. |
 | `npm run bug:on` / `bug:off` | Activa o desactiva el bug `stock` en la tienda que está corriendo (`-- total` para el otro). |
 | `npm run reset` | Restaura stock y pedidos. |
